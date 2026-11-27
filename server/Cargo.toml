@@ -1,0 +1,65 @@
+[package]
+name = "rqstream"
+version = "0.1.0"
+edition = "2021"
+description = "Stream torrents over local HTTP: a librqbit-based server built to be embedded in mobile and desktop apps."
+license = "MIT OR Apache-2.0"
+readme = "../README.md"
+keywords = ["torrent", "bittorrent", "streaming", "librqbit", "ffi"]
+categories = ["network-programming", "multimedia::video"]
+publish = false
+
+[lib]
+# Kept as `stream_server` so the library file (libstream_server.so/.dylib)
+# and its exported symbols stay the same for existing embedders.
+name = "stream_server"
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "rqstream"
+path = "src/bin/rqstream.rs"
+
+[dependencies]
+librqbit        = { version = "9.1", default-features = false, features = ["rust-tls"] }
+tokio           = { version = "1", features = ["rt-multi-thread", "net", "macros", "sync", "io-util", "time", "signal"] }
+axum            = { version = "0.7", features = ["json"] }
+axum-extra      = { version = "0.9", features = ["typed-header"] }
+tower-http      = { version = "0.5", features = ["cors", "trace"] }
+tokio-util      = { version = "0.7", features = ["io"] }
+tokio-stream    = "0.1"
+http            = "1"
+http-body-util  = "0.1"
+serde           = { version = "1", features = ["derive"] }
+serde_json      = "1"
+anyhow          = "1"
+log             = "0.4"
+hex             = "0.4"
+once_cell       = "1"
+url             = "2"
+parking_lot     = "0.12"
+
+# Audio proxy
+symphonia       = { version = "0.5", features = ["mp3", "aac", "alac", "flac", "vorbis", "mkv", "isomp4", "ogg", "wav"] }
+reqwest         = { version = "0.12", default-features = false, features = ["rustls-tls"] }
+uuid            = { version = "1", features = ["v4", "fast-rng"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+android_logger = "0.14"
+jni            = { version = "0.21", default-features = false }
+# Same version rustls-platform-verifier uses, to hand it the app's Context
+# (librqbit's TLS needs Android's certificate verifier). See initTls in lib.rs.
+jni22          = { package = "jni", version = "0.22", default-features = false }
+rustls-platform-verifier = "0.7"
+
+
+[profile.release]
+opt-level     = "z"
+lto           = true
+codegen-units = 1
+panic         = "abort"
+strip         = true
+
+# librqbit 9.1.0 with our streaming changes (see ../vendor/librqbit/PATCHES.md).
+# Every other rqbit crate still comes from crates.io.
+[patch.crates-io]
+librqbit = { path = "../vendor/librqbit" }

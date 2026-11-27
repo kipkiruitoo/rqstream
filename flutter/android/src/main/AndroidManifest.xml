@@ -1,0 +1,4 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The server talks to peers, trackers and the DHT. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+</manifest>

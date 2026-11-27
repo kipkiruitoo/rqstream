@@ -1,0 +1,9 @@
+target/
+.DS_Store
+
+# Native build output; build with `make android` / `make macos`.
+flutter/android/src/main/jniLibs/
+flutter/macos/Frameworks/
+
+# Default data directory of the CLI.
+rqstream-data/
